@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#14161a" />
+  <title>MinecraftHangout Admin App</title>
+  <link rel="icon" type="image/jpeg" href="images.jpeg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons (Deferred so app never blocks on slow networks) -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== 1. 2-SECOND APP LOGO SPLASH SCREEN ========== -->
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-logo-wrap">
+      <img src="images.jpeg" alt="MH Logo" class="splash-logo" draggable="false" />
+    </div>
+    <h1 class="splash-title">Minecraft<span>Hangout</span></h1>
+    <p class="splash-sub">Admin Control App</p>
+  </div>
+
+  <!-- ========== 2. 9:16 MINECRAFT LOGIN SCREEN ========== -->
+  <div class="login-screen hidden" id="loginScreen">
+    <div class="login-bg-photo" id="loginBgPhoto"></div>
+    <div class="login-bg-overlay"></div>
+
+    <div class="login-sheet">
+      <div class="login-brand-row">
+        <img src="images.jpeg" alt="MH" class="login-mini-logo" draggable="false" />
+        <div>
+          <h1>Minecraft<span>Hangout</span></h1>
+          <p>Admin Sign In</p>
+        </div>
+      </div>
+
+      <form id="appLoginForm" class="app-form">
+        <div class="field-box">
+          <i data-lucide="mail" class="field-icon"></i>
+          <input type="email" id="loginEmail" placeholder="Admin Email" autocomplete="email" required />
+        </div>
+
+        <div class="field-box">
+          <i data-lucide="lock" class="field-icon"></i>
+          <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required />
+          <button type="button" class="eye-toggle-btn" id="loginEyeBtn" aria-label="Show password">
+            <i data-lucide="eye"></i>
+          </button>
+        </div>
+
+        <div class="app-status-msg hidden" id="loginErrorMsg"></div>
+
+        <button type="submit" class="btn-accent full-w" id="loginSubmitBtn">
+          <span id="loginBtnLabel">Sign In</span>
+          <i data-lucide="arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== 3. MAIN MOBILE APP SHELL ========== -->
+  <div class="app-shell hidden" id="appShell">
+
+    <!-- Left Drawer Backdrop -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <!-- ========== LEFT SLIDE-OUT MENU BAR (NO SETTINGS — ONLY PROFILE + CONTENT) ========== -->
+    <aside class="app-drawer" id="appDrawer">
+      <div class="drawer-head">
+        <img src="images.jpeg" alt="MH" class="drawer-logo" draggable="false" />
+        <div>
+          <strong>MH <span>Admin</span></strong>
+          <span>Content Manager</span>
+        </div>
+      </div>
+
+      <nav class="drawer-nav">
+        <button type="button" class="drawer-item" data-view="profile">
+          <i data-lucide="user-circle"></i>
+          <span>Profile</span>
+        </button>
+        <button type="button" class="drawer-item" data-view="pngs">
+          <i data-lucide="layers"></i>
+          <span>PNGs</span>
+          <em class="drawer-count" id="cntPngs">0</em>
+        </button>
+        <button type="button" class="drawer-item" data-view="mods">
+          <i data-lucide="blocks"></i>
+          <span>Mods</span>
+          <em class="drawer-count" id="cntMods">0</em>
+        </button>
+        <button type="button" class="drawer-item" data-view="products">
+          <i data-lucide="shopping-bag"></i>
+          <span>Products</span>
+          <em class="drawer-count" id="cntProducts">0</em>
+        </button>
+        <button type="button" class="drawer-item" data-view="community">
+          <i data-lucide="images"></i>
+          <span>Community Post</span>
+          <em class="drawer-count" id="cntCommunity">0</em>
+        </button>
+        <button type="button" class="drawer-item" data-view="socials">
+          <i data-lucide="link"></i>
+          <span>Socials</span>
+          <em class="drawer-count" id="cntSocials">0</em>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- ========== TOP BAR (MENU BUTTON ONLY ON HOME — COMFORTABLE INNER PADDING) ========== -->
+    <header class="app-topbar" id="appTopbar">
+      <div class="topbar-left">
+        <button type="button" class="menu-pill-btn" id="menuToggleBtn" aria-label="Open Menu">
+          <i data-lucide="menu"></i>
+        </button>
+        <button type="button" class="back-pill-btn hidden" id="backToHomeBtn" aria-label="Back to Home">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <h2 class="topbar-title" id="topbarTitle">Dashboard</h2>
+      </div>
+
+      <div class="topbar-right">
+        <span class="live-chip"><i class="live-dot"></i>Live</span>
+      </div>
+    </header>
+
+    <!-- ========== SCROLLABLE APP CONTENT AREA ========== -->
+    <main class="app-main" id="appMain">
+
+      <!-- ===== VIEW 1: HOME (DASHBOARD — NO QUICK ACTIONS) ===== -->
+      <section class="app-view active" id="view-home">
+        <div class="dash-range-bar">
+          <span class="dash-sub-label" id="dashMonthLabel">Overview</span>
+          <select id="dashRangeSelect" class="app-select-sm" aria-label="Date Range">
+            <option value="7">Last 7 days</option>
+            <option value="14">Last 14 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="365">Last 365 days</option>
+            <option value="lifetime">Lifetime</option>
+          </select>
+        </div>
+
+        <!-- 3x3 KPI Cards -->
+        <div class="kpi-grid-3">
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Visitors</span><i data-lucide="users-round" class="ic-cyan"></i></div>
+            <strong id="kpiVisitors">0</strong>
+            <small id="kpiVisitorsSub">—</small>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Users</span><i data-lucide="user-check" class="ic-green"></i></div>
+            <strong id="kpiUsers">0</strong>
+            <small id="kpiUsersSub">Total</small>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Downloads</span><i data-lucide="download" class="ic-purple"></i></div>
+            <strong id="kpiDownloads">0</strong>
+            <small id="kpiDownloadsSub">Mods/PNG</small>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Posts</span><i data-lucide="images" class="ic-orange"></i></div>
+            <strong id="kpiPosts">0</strong>
+            <small id="kpiPostsSub">Community</small>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>PNGs</span><i data-lucide="layers" class="ic-green"></i></div>
+            <strong id="kpiPngs">0</strong>
+            <small>Published</small>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Mods</span><i data-lucide="blocks" class="ic-cyan"></i></div>
+            <strong id="kpiMods">0</strong>
+            <small id="kpiModsSub">0 views</small>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Prod Clicks</span><i data-lucide="shopping-bag" class="ic-orange"></i></div>
+            <strong id="kpiProdClicks">0</strong>
+            <small>Affiliate</small>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Link Clicks</span><i data-lucide="mouse-pointer-click" class="ic-purple"></i></div>
+            <strong id="kpiLinkClicks">0</strong>
+            <small>Bio Links</small>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Top Country</span><i data-lucide="globe" class="ic-cyan"></i></div>
+            <strong id="kpiTopCountry" class="kpi-text-val">—</strong>
+            <small id="kpiTopCountrySub">Traffic</small>
+          </div>
+        </div>
+
+        <!-- Website Traffic Chart -->
+        <div class="app-card">
+          <div class="card-head-row">
+            <div>
+              <span class="muted-xs">Website Traffic</span>
+              <h3 id="dashTrafficBig">0</h3>
+            </div>
+            <span class="muted-xs">Visitors</span>
+          </div>
+          <div class="chart-box" id="dashTrafficChart"></div>
+          <div class="chart-axis-row">
+            <span id="chartDateStart">—</span>
+            <span id="chartDateMid">—</span>
+            <span id="chartDateEnd">—</span>
+          </div>
+        </div>
+
+        <!-- Top Countries & Link Clicks -->
+        <div class="split-2">
+          <div class="app-card">
+            <span class="muted-xs">Top Countries</span>
+            <h3 id="dashCountryBig" style="margin:4px 0 8px;">—</h3>
+            <div id="dashCountryBars" class="bars-list"></div>
+          </div>
+          <div class="app-card">
+            <span class="muted-xs">Total Clicks</span>
+            <h3 id="dashAllClicksBig" style="margin:4px 0 6px;">0</h3>
+            <p class="muted-xs" id="dashAllClicksSub">Bio + Product clicks</p>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="app-card">
+          <div class="card-head-row">
+            <h3>Recent Activity</h3>
+            <button type="button" class="link-chip" data-open-sub="logs">View Logs</button>
+          </div>
+          <div class="activity-list" id="dashActivityList">
+            <p class="muted-xs">No recent activity yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW 2: PROFILE (LOCKED SIZE — NOT AFFECTED BY PHONE FONT) ===== -->
+      <section class="app-view" id="view-profile">
+        <div class="profile-card-locked">
+          <div class="profile-avatar-circle" id="profAvatarBig">R</div>
+          <div class="profile-name-row">
+            <h2 id="profName">Rehan</h2>
+            <span class="blue-tick-badge" aria-label="Verified">
+              <svg viewBox="0 0 24 24" width="17" height="17">
+                <circle cx="12" cy="12" r="10" fill="#00c2ff"></circle>
+                <path d="M8.5 12.5l2.2 2.2 4.8-5" stroke="#07131a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+          </div>
+          <span class="profile-handle" id="profHandle">@admin</span>
+          <p class="profile-bio-text" id="profBio">MinecraftHangout Admin</p>
+
+          <div class="profile-stats-row">
+            <div><strong id="profStatMods">0</strong><span>Mods</span></div>
+            <div><strong id="profStatPngs">0</strong><span>PNGs</span></div>
+            <div><strong id="profStatProducts">0</strong><span>Products</span></div>
+            <div><strong id="profStatPosts">0</strong><span>Posts</span></div>
+          </div>
+
+          <button type="button" class="btn-outline full-w" id="profGoManageBtn">
+            <i data-lucide="user-cog"></i>
+            <span>Manage Account</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===== VIEW 3: PNGS MANAGER ===== -->
+      <section class="app-view" id="view-pngs">
+        <div class="search-field-wrap">
+          <i data-lucide="search"></i>
+          <input type="text" id="searchPngs" placeholder="Search PNGs..." />
+        </div>
+        <div class="manager-list" id="pngsList"></div>
+      </section>
+
+      <!-- ===== VIEW 4: MODS MANAGER ===== -->
+      <section class="app-view" id="view-mods">
+        <div class="search-field-wrap">
+          <i data-lucide="search"></i>
+          <input type="text" id="searchMods" placeholder="Search Mods..." />
+        </div>
+        <div class="manager-list" id="modsList"></div>
+      </section>
+
+      <!-- ===== VIEW 5: PRODUCTS MANAGER ===== -->
+      <section class="app-view" id="view-products">
+        <div class="search-field-wrap">
+          <i data-lucide="search"></i>
+          <input type="text" id="searchProducts" placeholder="Search Products..." />
+        </div>
+        <div class="manager-list" id="productsList"></div>
+      </section>
+
+      <!-- ===== VIEW 6: COMMUNITY POSTS MANAGER ===== -->
+      <section class="app-view" id="view-community">
+        <div class="search-field-wrap">
+          <i data-lucide="search"></i>
+          <input type="text" id="searchCommunity" placeholder="Search Community Posts..." />
+        </div>
+        <div class="manager-list" id="communityList"></div>
+      </section>
+
+      <!-- ===== VIEW 7: SOCIALS MANAGER ===== -->
+      <section class="app-view" id="view-socials">
+        <div class="app-card">
+          <div class="card-head-row">
+            <h3>Bio Links</h3>
+            <span class="muted-xs" id="socialsTotalClicks">0 clicks</span>
+          </div>
+          <div class="manager-list" id="socialsList"></div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW 8: SETTINGS (INSTAGRAM-STYLE SCROLLABLE LIST) ===== -->
+      <section class="app-view" id="view-settings">
+
+        <!-- Section 1: Manage Account Card -->
+        <div class="settings-group-label">Manage Account</div>
+        <div class="settings-card">
+          <button type="button" class="settings-row" id="setOpenNameBtn">
+            <div class="row-left">
+              <i data-lucide="user"></i>
+              <div>
+                <strong>Name</strong>
+                <span id="setNameVal">Rehan</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="row-arrow"></i>
+          </button>
+
+          <button type="button" class="settings-row" id="setOpenEmailBtn">
+            <div class="row-left">
+              <i data-lucide="mail"></i>
+              <div>
+                <strong>Email</strong>
+                <span id="setEmailVal">Tap to view / change</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="row-arrow"></i>
+          </button>
+
+          <button type="button" class="settings-row" id="setOpenPassBtn">
+            <div class="row-left">
+              <i data-lucide="lock"></i>
+              <div>
+                <strong>Password</strong>
+                <span>••••••••</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="row-arrow"></i>
+          </button>
+
+          <button type="button" class="settings-row" id="setOpenPhotoBtn">
+            <div class="row-left">
+              <i data-lucide="camera"></i>
+              <div>
+                <strong>Photo</strong>
+                <span>Upload, crop or delete</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="row-arrow"></i>
+          </button>
+        </div>
+
+        <!-- Section 2: Appearance Card (Light / Dark / Use System) -->
+        <div class="settings-group-label">Appearance</div>
+        <div class="settings-card">
+          <button type="button" class="settings-row theme-row" data-theme-set="light">
+            <div class="row-left">
+              <i data-lucide="sun"></i>
+              <strong>Light Mode</strong>
+            </div>
+            <span class="radio-dot" id="dotLight"></span>
+          </button>
+
+          <button type="button" class="settings-row theme-row" data-theme-set="dark">
+            <div class="row-left">
+              <i data-lucide="moon"></i>
+              <strong>Dark Mode</strong>
+            </div>
+            <span class="radio-dot" id="dotDark"></span>
+          </button>
+
+          <button type="button" class="settings-row theme-row" data-theme-set="system">
+            <div class="row-left">
+              <i data-lucide="smartphone"></i>
+              <div class="stacked-label">
+                <strong>Use System</strong>
+                <span class="tiny-sub">(Use System Settings)</span>
+              </div>
+            </div>
+            <span class="radio-dot" id="dotSystem"></span>
+          </button>
+        </div>
+
+        <div class="settings-group-label">App Branding</div>
+<div class="settings-card">
+  <button type="button" class="settings-row" id="setOpenSplashLogoBtn">
+    <div class="row-left">
+      <i data-lucide="image"></i>
+      <div>
+        <strong>Splash Logo (2s)</strong>
+        <span>App open logo change karo</span>
+      </div>
+    </div>
+    <i data-lucide="chevron-right" class="row-arrow"></i>
+  </button>
+  <input type="file" id="splashLogoFile" accept="image/*" class="hidden" />
+
+  <button type="button" class="settings-row" id="setOpenLoginBgBtn">
+    <div class="row-left">
+      <i data-lucide="wallpaper"></i>
+      <div>
+        <strong>Login Background (9:16)</strong>
+        <span>Minecraft login wallpaper change karo</span>
+      </div>
+    </div>
+    <i data-lucide="chevron-right" class="row-arrow"></i>
+  </button>
+  <input type="file" id="loginBgFile" accept="image/*" class="hidden" />
+
+  <button type="button" class="settings-row" id="resetAppBrandingBtn">
+    <div class="row-left">
+      <i data-lucide="rotate-ccw"></i>
+      <div>
+        <strong>Reset Default Photos</strong>
+        <span>Wapas default logo & background</span>
+      </div>
+    </div>
+  </button>
+</div>
+
+        <!-- Section 3: App & Website Management (Migrated from Web Admin Panel) -->
+        <div class="settings-group-label">Website Controls</div>
+        <div class="settings-card">
+          <button type="button" class="settings-row" data-open-sub="users">
+            <div class="row-left"><i data-lucide="users"></i><strong>Users Manager</strong></div>
+            <i data-lucide="chevron-right" class="row-arrow"></i>
+          </button>
+          <button type="button" class="settings-row" data-open-sub="customize">
+            <div class="row-left"><i data-lucide="paintbrush"></i><strong>Customize Theme & Banners</strong></div>
+            <i data-lucide="chevron-right" class="row-arrow"></i>
+          </button>
+          <button type="button" class="settings-row" data-open-sub="features">
+            <div class="row-left"><i data-lucide="toggle-right"></i><strong>User Features (20 Controls)</strong></div>
+            <i data-lucide="chevron-right" class="row-arrow"></i>
+          </button>
+          <button type="button" class="settings-row" data-open-sub="sitecontrol">
+            <div class="row-left"><i data-lucide="sliders"></i><strong>Banner & Maintenance</strong></div>
+            <i data-lucide="chevron-right" class="row-arrow"></i>
+          </button>
+          <button type="button" class="settings-row" data-open-sub="logs">
+            <div class="row-left"><i data-lucide="history"></i><strong>Activity Logs</strong></div>
+            <i data-lucide="chevron-right" class="row-arrow"></i>
+          </button>
+          <button type="button" class="settings-row" data-open-sub="dataprivacy">
+            <div class="row-left"><i data-lucide="shield-check"></i><strong>Data & Privacy (Backup)</strong></div>
+            <i data-lucide="chevron-right" class="row-arrow"></i>
+          </button>
+        </div>
+
+        <!-- Logout Button (Bottom, Red) -->
+        <button type="button" class="btn-logout-red full-w" id="openLogoutSheetBtn">
+          <i data-lucide="log-out"></i>
+          <span>Logout</span>
+        </button>
+
+        <div class="settings-bottom-spacer"></div>
+      </section>
+
+      <!-- ===== SUB-VIEWS FROM SETTINGS ===== -->
+      <section class="app-view" id="view-users">
+        <div class="search-field-wrap">
+          <i data-lucide="search"></i>
+          <input type="text" id="searchUsers" placeholder="Search users..." />
+        </div>
+        <div class="manager-list" id="usersList"></div>
+      </section>
+
+      <section class="app-view" id="view-customize">
+        <form id="appCustomizeForm" class="app-card app-form">
+          <h3>Quick Theme Colours</h3>
+          <div class="form-row-2">
+            <div class="field-group"><label>Accent Color</label><input type="color" id="custAccent" value="#00c2ff" /></div>
+            <div class="field-group"><label>Price Color</label><input type="color" id="custPriceColor" value="#00c2ff" /></div>
+          </div>
+          <div class="field-group"><label>Website Tab Title</label><input type="text" id="custTabTitle" placeholder="MinecraftHangout" /></div>
+          <div class="field-group"><label>Home Hero Highlight</label><input type="text" id="custHomeTitle" placeholder="MinecraftHangout!" /></div>
+          <button type="submit" class="btn-accent full-w">Update Live Website</button>
+        </form>
+      </section>
+
+      <section class="app-view" id="view-features">
+        <form id="appFeaturesForm" class="app-card app-form">
+          <h3>20 User Settings Controls</h3>
+          <div id="appFeaturesList" class="manager-list"></div>
+          <button type="submit" class="btn-accent full-w" style="margin-top:12px;">Update Controls</button>
+        </form>
+      </section>
+
+      <section class="app-view" id="view-sitecontrol">
+        <form id="appSiteControlForm" class="app-card app-form">
+          <div class="toggle-line">
+            <div><strong>Announcement Banner</strong><span>Show banner on main website</span></div>
+            <label class="switch"><input type="checkbox" id="scBannerEnabled" /><span class="slider"></span></label>
+          </div>
+          <div class="field-group"><label>Banner Text</label><input type="text" id="scBannerText" placeholder="New update live!" /></div>
+          <div class="toggle-line">
+            <div><strong>Maintenance Mode</strong><span>Lock main site temporarily</span></div>
+            <label class="switch"><input type="checkbox" id="scMaintEnabled" /><span class="slider"></span></label>
+          </div>
+          <div class="field-group"><label>Maintenance Message</label><input type="text" id="scMaintMsg" placeholder="Back soon!" /></div>
+          <button type="submit" class="btn-accent full-w">Save Site Controls</button>
+        </form>
+      </section>
+
+      <section class="app-view" id="view-logs">
+        <div class="app-card">
+          <div class="card-head-row">
+            <h3>Activity Logs</h3>
+            <button type="button" class="link-chip danger" id="clearLogsBtn">Clear All</button>
+          </div>
+          <div class="activity-list" id="logsFullList"></div>
+        </div>
+      </section>
+
+      <section class="app-view" id="view-dataprivacy">
+        <div class="app-card">
+          <h3>Backups</h3>
+          <p class="muted-xs" style="margin:4px 0 12px;">Export live Firestore data as JSON files.</p>
+          <button type="button" class="btn-outline full-w" id="btnExportMain" style="margin-bottom:8px;"><i data-lucide="download"></i><span>Download Main Website JSON</span></button>
+          <button type="button" class="btn-outline full-w" id="btnExportUsers"><i data-lucide="users"></i><span>Download Users JSON</span></button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========== BOTTOM NAVIGATION BAR (CLAUDE STYLE — EXACTLY 3 OPTIONS) ========== -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button type="button" class="bnav-item active" data-bnav="home">
+        <i data-lucide="home"></i>
+        <span>Home</span>
+      </button>
+
+      <button type="button" class="bnav-item bnav-plus" id="openUploadsSheetBtn">
+        <span class="plus-circle"><i data-lucide="plus"></i></span>
+        <span>Uploads</span>
+      </button>
+
+      <button type="button" class="bnav-item" data-bnav="settings">
+        <i data-lucide="settings"></i>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========== SMOOTH SLIDE-UP "+ UPLOADS" BOTTOM SHEET ========== -->
+  <div class="sheet-backdrop" id="uploadsSheetBackdrop">
+    <div class="bottom-sheet" id="uploadsSheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Upload New</div>
+      <div class="sheet-options">
+        <button type="button" class="sheet-opt" data-upload-type="png">
+          <span class="sheet-ic ic-bg-cyan"><i data-lucide="layers"></i></span>
+          <strong>Minecraft PNGs</strong>
+        </button>
+        <button type="button" class="sheet-opt" data-upload-type="product">
+          <span class="sheet-ic ic-bg-orange"><i data-lucide="shopping-bag"></i></span>
+          <strong>Products</strong>
+        </button>
+        <button type="button" class="sheet-opt" data-upload-type="mod">
+          <span class="sheet-ic ic-bg-green"><i data-lucide="blocks"></i></span>
+          <strong>Mod</strong>
+        </button>
+        <button type="button" class="sheet-opt" data-upload-type="community">
+          <span class="sheet-ic ic-bg-purple"><i data-lucide="camera"></i></span>
+          <strong>Community Post</strong>
+        </button>
+        <button type="button" class="sheet-opt" data-upload-type="poll">
+          <span class="sheet-ic ic-bg-cyan"><i data-lucide="bar-chart-2"></i></span>
+          <strong>Polls</strong>
+        </button>
+        <button type="button" class="sheet-opt" data-upload-type="social">
+          <span class="sheet-ic ic-bg-green"><i data-lucide="link"></i></span>
+          <strong>Social Links</strong>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ACCOUNT MODALS (NAME, EMAIL, PASSWORD+EYE, PHOTO+CROP+DELETE) ========== -->
+  <div class="modal-backdrop" id="nameModal">
+    <div class="app-modal">
+      <div class="modal-head"><h3>Change Name</h3><button type="button" class="close-x" data-close="nameModal"><i data-lucide="x"></i></button></div>
+      <form id="changeNameForm" class="app-form">
+        <p class="muted-xs">Updates across Profile, PNGs ("uploaded by") & Admin Panel.</p>
+        <div class="field-group"><label>New Name</label><input type="text" id="newNameInput" required /></div>
+        <button type="submit" class="btn-accent full-w">Save Name</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="emailModal">
+    <div class="app-modal">
+      <div class="modal-head"><h3>Email Address</h3><button type="button" class="close-x" data-close="emailModal"><i data-lucide="x"></i></button></div>
+      <div class="current-info-box">
+        <span class="muted-xs">Current Firebase Email</span>
+        <strong id="modalCurrentEmail">—</strong>
+      </div>
+      <form id="changeEmailForm" class="app-form">
+        <div class="field-group"><label>Current Password</label><input type="password" id="emailCurPass" required /></div>
+        <div class="field-group"><label>New Email</label><input type="email" id="emailNewInput" placeholder="newemail@gmail.com" required /></div>
+        <div class="app-status-msg hidden" id="emailStatusMsg"></div>
+        <button type="submit" class="btn-accent full-w">Change Email</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="passModal">
+    <div class="app-modal">
+      <div class="modal-head"><h3>Change Password</h3><button type="button" class="close-x" data-close="passModal"><i data-lucide="x"></i></button></div>
+      <form id="changePassForm" class="app-form">
+        <div class="field-group">
+          <label>Current Password</label>
+          <div class="field-box">
+            <input type="password" id="passCurInput" required />
+            <button type="button" class="eye-toggle-btn" data-eye="passCurInput"><i data-lucide="eye"></i></button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>New Password</label>
+          <div class="field-box">
+            <input type="password" id="passNewInput" minlength="6" required />
+            <button type="button" class="eye-toggle-btn" data-eye="passNewInput"><i data-lucide="eye"></i></button>
+          </div>
+        </div>
+        <div class="app-status-msg hidden" id="passStatusMsg"></div>
+        <button type="submit" class="btn-accent full-w">Update Password</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="photoModal">
+    <div class="app-modal">
+      <div class="modal-head"><h3>Profile Photo</h3><button type="button" class="close-x" data-close="photoModal"><i data-lucide="x"></i></button></div>
+      <div class="photo-preview-center">
+        <div class="photo-circle-lg" id="photoModalPreview">R</div>
+      </div>
+      <label for="photoFileInput" class="btn-accent full-w" style="margin-bottom:10px;">
+        <i data-lucide="upload"></i>
+        <span>Upload Photo & Crop</span>
+      </label>
+      <input type="file" id="photoFileInput" accept="image/*" class="hidden" />
+      <button type="button" class="btn-danger-soft full-w" id="deletePhotoBtn">
+        <i data-lucide="trash-2"></i>
+        <span>Delete Photo</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Circular Cropper Modal -->
+  <div class="modal-backdrop" id="cropModal">
+    <div class="app-modal">
+      <div class="modal-head"><h3>Crop Photo</h3><button type="button" class="close-x" id="cropCancelBtn"><i data-lucide="x"></i></button></div>
+      <div class="crop-wrap">
+        <canvas id="cropCanvas" width="240" height="240"></canvas>
+      </div>
+      <input type="range" id="cropZoom" min="1" max="3" step="0.02" value="1" class="app-range" />
+      <div class="modal-btn-row">
+        <button type="button" class="btn-outline" id="cropResetBtn">Reset</button>
+        <button type="button" class="btn-accent" id="cropSaveBtn">Save Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Upload Modal (PNG / Product / Mod / Community / Poll / Social Link) -->
+  <div class="modal-backdrop" id="uploadFormModal">
+    <div class="app-modal">
+      <div class="modal-head">
+        <h3 id="uploadModalTitle">Upload</h3>
+        <button type="button" class="close-x" data-close="uploadFormModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="dynamicUploadForm" class="app-form">
+        <div id="dynamicUploadFields"></div>
+        <button type="submit" class="btn-accent full-w" id="dynamicUploadSubmit">Publish Live</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Logout Confirmation Modal (Red Button) -->
+  <div class="modal-backdrop" id="logoutConfirmModal">
+    <div class="app-modal">
+      <div class="modal-head"><h3>Logout</h3><button type="button" class="close-x" data-close="logoutConfirmModal"><i data-lucide="x"></i></button></div>
+      <p class="muted-xs" style="margin-bottom:14px;">Are you sure you want to log out of the Admin App?</p>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-outline" data-close="logoutConfirmModal">Cancel</button>
+        <button type="button" class="btn-logout-red" id="confirmLogoutBtn">Yes, Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-toast" id="appToast"></div>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
